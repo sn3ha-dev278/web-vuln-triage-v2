@@ -169,15 +169,10 @@ Final score = total_rewards / 12.0  (normalized to 0.0 – 1.0)
 ### Installation
 
 ```bash
-# Clone the repository
 git clone <your-repo-url>
 cd web-vuln-triage
-
-# Create and activate virtual environment
 python3 -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# Install dependencies
 pip install "openenv-core[cli]"
 cd web_vuln_triage
 pip install -e .
@@ -186,38 +181,27 @@ pip install -e .
 ### Running the Environment Locally
 
 ```bash
-# From project root
 cd web-vuln-triage
-
-# Start the environment server
 uvicorn web_vuln_triage.server.app:app --host 0.0.0.0 --port 8000
-
-# Visit the playground UI
 # http://localhost:8000/web
 ```
 
 ### Running with Docker
 
 ```bash
-# Build Docker image
 docker build -t web_vuln_triage:latest web_vuln_triage/
-
-# Run the environment server
 docker run -p 8000:8000 web_vuln_triage:latest
 ```
 
 ### Running Inference
 
 ```bash
-# From project root
 cd web-vuln-triage
 
-# Set environment variables
 export HF_TOKEN=your_token_here
 export MODEL_NAME=Qwen/Qwen2.5-72B-Instruct
 export IMAGE_NAME=web_vuln_triage:latest
 
-# Run inference
 python inference.py
 ```
 
@@ -241,24 +225,19 @@ Tested with `Qwen/Qwen2.5-72B-Instruct` via HuggingFace router:
 ```python
 from web_vuln_triage.client import WebVulnTriageEnv
 
-# Connect via Docker
 env = await WebVulnTriageEnv.from_docker_image("web_vuln_triage:latest")
 
-# Or connect to a running server
 env = WebVulnTriageEnv(base_url="http://localhost:8000")
 
-# Reset — start a new episode
 result = await env.reset()
 print(result.observation.task_description)
 print(result.observation.vulnerability_data)
 
-# Step — submit a triage decision
 from web_vuln_triage.models import WebVulnTriageAction
 result = await env.step(WebVulnTriageAction(response="Critical"))
 print(result.reward)
 print(result.observation.feedback)
 
-# Close
 await env.close()
 ```
 
